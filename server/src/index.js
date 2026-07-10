@@ -12,12 +12,19 @@ import { PrismaClient } from '@prisma/client';
 const UserRole = { MASTER: 'MASTER', ADMINISTRATOR: 'ADMINISTRATOR', TEACHER: 'TEACHER' };
 const PaymentType = { CASH: 'CASH', CARD: 'CARD' };
 
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+// When packaged with pkg, process.pkg is set and process.execPath is the .exe itself.
+// Use the folder next to the .exe (or next to index.js in dev) as the writable data root,
+// since the packaged snapshot itself is read-only at runtime.
+const dataRoot = process.pkg ? path.dirname(process.execPath) : path.join(__dirname, '..');
+process.env.DATABASE_URL ||= `file:${path.join(dataRoot, 'data.db')}`;
+
 const prisma = new PrismaClient();
 const app = express();
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const uploads = path.join(__dirname, '..', 'uploads');
+const uploads = path.join(dataRoot, 'uploads');
 const receiptsDir = path.join(uploads, 'receipts');
 fs.mkdirSync(receiptsDir, { recursive: true });
+const clientDist = path.join(__dirname, '..', '..', 'client', 'dist');
 app.use(cors({ origin: process.env.CLIENT_ORIGIN || 'http://localhost:5173' }));
 app.use(express.json());
 app.use('/uploads', express.static(uploads));
@@ -72,4 +79,13 @@ app.post('/api/receipts', permit(UserRole.MASTER), async (req, res) => { try { c
 
 app.get('/api/reports/summary', permit(UserRole.MASTER), async (req, res) => { const start = req.query.start ? new Date(req.query.start) : undefined; const end = req.query.end ? new Date(`${req.query.end}T23:59:59`) : undefined; const where = start || end ? { date: { gte: start, lte: end } } : {}; const [receipts, books, groups, results] = await Promise.all([prisma.receipt.findMany({ where, include: { reason: true } }), prisma.book.findMany({ include: { bookTitle: true, student: true } }), prisma.group.findMany({ include: { groupType: true, memberships: true } }), prisma.studentResult.findMany({ include: { student: true, resultType: true } })]); const totals = receipts.reduce((sum, r) => sum + Number(r.amount), 0); res.json({ totals, receiptsByReason: Object.values(receipts.reduce((a, r) => { const key = r.reason.value; a[key] = a[key] || { label: key, total: 0 }; a[key].total += Number(r.amount); return a; }, {})), books, groups: groups.map(g => ({ id: g.id, name: `${g.groupType.value}-${g.number}/${g.year}`, students: g.memberships.length })), results }); });
 app.use((err, _req, res, _next) => { if (err instanceof multer.MulterError) return fail(res, err.message); console.error(err); fail(res, 'Unexpected server error.', 500); });
-app.listen(process.env.PORT || 3000, () => console.log(`Trade41 API running on ${process.env.PORT || 3000}`));
+
+// Serve the built Vue client (client/dist) and fall back to index.html for Vue Router routes.
+app.use(express.static(clientDist));
+app.get('*', (req, res, next) => req.path.startsWith('/api') ? next() : res.sendFile(path.join(clientDist, 'index.html')));
+
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, async () => {
+  console.log(`Trade41 LMS running at http://localhost:${PORT}`);
+  if (process.pkg) { const open = (await import('open')).default; open(`http://localhost:${PORT}`); }
+});
