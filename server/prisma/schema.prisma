@@ -1,0 +1,124 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url = env("DATABASE_URL")
+}
+
+
+model User {
+ id Int @id @default(autoincrement())
+ username String @unique
+ passwordHash String
+ role String
+ teacherId Int? @unique
+ teacher Teacher? @relation(fields:[teacherId], references:[id])
+ active Boolean @default(true)
+ createdAt DateTime @default(now())
+}
+model Teacher {
+ id Int @id @default(autoincrement())
+ name String
+ active Boolean @default(true)
+ groups Group[]
+ user User?
+}
+model Student {
+ id Int @id @default(autoincrement())
+ lastName String
+ firstName String
+ birthdate DateTime
+ region String
+ hasContract Boolean @default(false)
+ photoPath String?
+ mobile String
+ active Boolean @default(true)
+ createdAt DateTime @default(now())
+ memberships StudentGroup[]
+ results StudentResult[]
+ books Book[]
+ receipts Receipt[]
+}
+model GroupType {
+ id Int @id @default(autoincrement())
+ value String @unique
+ active Boolean @default(true)
+ groups Group[]
+}
+model ResultType {
+ id Int @id @default(autoincrement())
+ value String @unique
+ active Boolean @default(true)
+ results StudentResult[]
+}
+model Group {
+ id Int @id @default(autoincrement())
+ groupTypeId Int
+ year Int
+ number Int
+ teacherId Int
+ startDate DateTime
+ endDate DateTime
+ active Boolean @default(true)
+ groupType GroupType @relation(fields:[groupTypeId],references:[id])
+ teacher Teacher @relation(fields:[teacherId],references:[id])
+ memberships StudentGroup[]
+ receipts Receipt[]
+ @@unique([groupTypeId,year,number])
+}
+model StudentGroup {
+ groupId Int
+ studentId Int
+ group Group @relation(fields:[groupId],references:[id],onDelete:Restrict)
+ student Student @relation(fields:[studentId],references:[id],onDelete:Restrict)
+ @@id([groupId,studentId])
+}
+model StudentResult {
+ id Int @id @default(autoincrement())
+ studentId Int
+ resultTypeId Int
+ value String
+ createdAt DateTime @default(now())
+ student Student @relation(fields:[studentId],references:[id])
+ resultType ResultType @relation(fields:[resultTypeId],references:[id])
+}
+model ReceiptReason {
+ id Int @id @default(autoincrement())
+ value String @unique
+ amount Decimal
+ active Boolean @default(true)
+ receipts Receipt[]
+}
+model BookTitle {
+ id Int @id @default(autoincrement())
+ name String @unique
+ active Boolean @default(true)
+ books Book[]
+}
+model Book {
+ id Int @id @default(autoincrement())
+ bookTitleId Int
+ studentId Int?
+ soldAt DateTime?
+ active Boolean @default(true)
+ bookTitle BookTitle @relation(fields:[bookTitleId],references:[id])
+ student Student? @relation(fields:[studentId],references:[id])
+ receipt Receipt?
+}
+model Receipt {
+ id Int @id @default(autoincrement())
+ studentId Int
+ reasonId Int
+ amount Decimal
+ groupId Int
+ date DateTime @default(now())
+ payment String
+ bookId Int? @unique
+ pdfPath String?
+ student Student @relation(fields:[studentId],references:[id])
+ reason ReceiptReason @relation(fields:[reasonId],references:[id])
+ group Group @relation(fields:[groupId],references:[id])
+ book Book? @relation(fields:[bookId],references:[id])
+}

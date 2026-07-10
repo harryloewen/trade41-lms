@@ -1,0 +1,17 @@
+{
+  "name": "trade41-lms-client",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@vitejs/plugin-vue": "^4.6.2",
+    "pinia": "2.2.6",
+    "vite": "^4.5.5",
+    "vue": "3.5.13",
+    "vue-router": "4.4.5"
+  }
+}

@@ -1,0 +1,3 @@
+import { useAuthStore } from './stores/auth';
+const base = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
+export async function api(path, options = {}) { const auth = useAuthStore(); const headers = { ...(options.body instanceof FormData ? {} : { 'Content-Type': 'application/json' }), ...(options.headers || {}) }; if (auth.token) headers.Authorization = `Bearer ${auth.token}`; const res = await fetch(`${base}${path}`, { ...options, headers }); if (res.status === 401) auth.logout(); const data = res.status === 204 ? null : await res.json(); if (!res.ok) throw new Error(data.error || 'Request failed'); return data; }

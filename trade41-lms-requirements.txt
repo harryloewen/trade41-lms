@@ -1,0 +1,67 @@
+receipts
+ID / рақам: integer
+Name / Ном: dropdown from students
+Reason / Асос: Dropdown from receipt_reasons.
+Amount / маблағ: number. Prefilled from reasons amount.
+Group / гуруҳ: Dropdown from groups.
+Date / сана: created date
+Type / намуди пардохт: dropdown "нақд", "карта"
+Book ID/ китоб: integer. Validate book exists and is not sold, yet.
+on_create:
+	- save receipt
+	- create printable PDF
+	- update student and sale date of selected book
+
+receipt_reasons
+value: string. Examples: "китоби Headway", "пардохти моҳона"
+amount: number.
+
+teachers
+name: string.
+
+groups
+type: Dropdown from fixed values. Examples: "LG1", "GreenA"
+year: integer. Defaults to today's year.
+number: integer. Dropdown 1-50. Unique by type and year.
+teacher_id: integer. Dropdown from teachers.
+start_date: date.
+end_date: date.
+
+book_titles
+id: integer
+name: string. Examples: "Руси 1", "Руси 2"
+
+books
+id: integer
+book_title: dropdown from book_titles.
+student: dropdown from students, nullable
+sold_at: date. nullable. Validate absence if student is absent.
+
+students
+ID / рақам: integer
+Name: string
+First Name: string
+Birthdate: date
+Region / Маҳалла: string
+Contract / Шартнома: boolean
+Photo / фото: image.
+Mobile / мобил: string.
+Date / сана: created date
+
+student_groups
+group_id: integer
+student_id: integer
+
+student_results
+id: number
+type: dropdown from fixed values. Examples: "Certificate", "Grade"
+value: string. 
+
+users
+username: string.
+enc_password: string.
+type: dropdown. Types: "Master", "Administrator", "Teacher" 
+
+As a master I want to be able to create and update all entities.
+As an administrator I want to be able to create groups, students and student_groups.
+As a teacher I want to be able to add student_results.
