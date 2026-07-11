@@ -11,7 +11,7 @@ const busy = ref(false);
 const message = ref("");
 const username = ref("");
 const password = ref("");
-const loading = ref(true);
+const loading = ref(false);
 const showDetailView = (studentId) => {
   loading.value = true;
   detailStudentId.value = studentId;

@@ -97,9 +97,9 @@ onMounted(load);
         >Фото<input
           type="file"
           accept="image/png,image/jpeg,image/webp"
-          capture="user"
           @change="photo = $event.target.files[0]" /></label
-      ><label><input v-model="form.hasContract" type="checkbox" />Шартнома дорад</label
+      ><label></label>
+      <label><input v-model="form.hasContract" type="checkbox" />Шартнома дорад</label
       ><button>{{ editing ? "Навсозӣ" : "Илова кардан" }}</button
       ><button v-if="editing" type="button" class="secondary" @click="cancel">
         Бекор
