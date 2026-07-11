@@ -8,7 +8,7 @@
     "prisma:migrate": "prisma migrate dev",
     "prisma:generate": "prisma generate",
     "prisma:seed": "prisma db seed",
-    "pkg:build": "npx @yao-pkg/pkg . --targets node18-win-x64 --output ../dist-exe/trade41-lms.exe"
+    "pkg:build": "pkg . --targets node20.18.1-win-x64 --output ../dist-exe/trade41-lms.exe"
   },
   "prisma": {
     "seed": "node prisma/seed.js"
@@ -25,6 +25,7 @@
     "pdfkit": "0.15.0"
   },
   "devDependencies": {
+    "@yao-pkg/pkg": "^6.21.0",
     "nodemon": "3.1.7",
     "prisma": "5.22.0"
   },
@@ -36,7 +37,9 @@
       "prisma/schema.prisma",
       "../client/dist/**/*"
     ],
-    "targets": ["node18-win-x64"],
+    "targets": [
+      "node18-win-x64"
+    ],
     "outputPath": "../dist-exe"
   }
 }
