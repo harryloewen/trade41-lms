@@ -106,48 +106,56 @@ onMounted(() => {
     <div class="panel">
       <!-- Student Info Section -->
       <div class="section">
-        <h3>Маълумоти Шахси</h3>
-        <form v-if="!editing" class="grid">
-          <div>
-            <label>Насаб</label>
-            <p>{{ student.lastName }}</p>
-          </div>
-          <div>
-            <label>Ном</label>
-            <p>{{ student.firstName }}</p>
-          </div>
-          <div>
-            <label>Таваллуд</label>
-            <p>{{ student.birthdate?.slice(0, 10) }}</p>
-          </div>
-          <div>
-            <label>Маҳалла</label>
-            <p>{{ student.region }}</p>
-          </div>
-          <div>
-            <label>Мобил</label>
-            <p>{{ student.mobile }}</p>
-          </div>
-          <div>
-            <label>Шартнома</label>
-            <p>{{ student.hasContract ? 'Ҳа' : 'Не' }}</p>
-          </div>
-          <button v-if="auth.user?.role === 'MASTER'" type="button" @click="editing = true" class="secondary">Тағйир</button>
-        </form>
+        <div class="info-with-photo">
+          <form v-if="!editing" class="grid">
+            <h3>Маълумоти Шахси</h3>
+            <div>
+              <label>Насаб</label>
+              <p>{{ student.lastName }}</p>
+            </div>
+            <div>
+              <label>Ном</label>
+              <p>{{ student.firstName }}</p>
+            </div>
+            <div>
+              <label>Таваллуд</label>
+              <p>{{ student.birthdate?.slice(0, 10) }}</p>
+            </div>
+            <div>
+              <label>Маҳалла</label>
+              <p>{{ student.region }}</p>
+            </div>
+            <div>
+              <label>Мобил</label>
+              <p>{{ student.mobile }}</p>
+            </div>
+            <div>
+              <label>Шартнома</label>
+              <p>{{ student.hasContract ? 'Ҳа' : 'Не' }}</p>
+            </div>
+            <button v-if="auth.user?.role === 'MASTER'" type="button" @click="editing = true" class="secondary">Тағйир</button>
+          </form>
 
-        <form v-else class="grid" @submit.prevent="saveStudent">
-          <label>Насаб<input v-model="form.lastName" required></label>
-          <label>Ном<input v-model="form.firstName" required></label>
-          <label>Таваллуд<input v-model="form.birthdate" type="date" required></label>
-          <label>Маҳалла<input v-model="form.region" required></label>
-          <label>Мобил<input v-model="form.mobile" required></label>
-          <label>Фото<input type="file" accept="image/png,image/jpeg,image/webp" @change="photo = $event.target.files[0]"></label>
-          <label><input v-model="form.hasContract" type="checkbox">Шартнома дорад</label>
-          <div class="button-group">
-            <button :disabled="saving">{{ saving ? '...' : 'Сохтан' }}</button>
-            <button type="button" class="secondary" @click="cancelEdit">Бекор</button>
+          <form v-else class="grid" @submit.prevent="saveStudent">
+            <h3>Маълумоти Шахси</h3>
+            <label>Насаб<input v-model="form.lastName" required></label>
+            <label>Ном<input v-model="form.firstName" required></label>
+            <label>Таваллуд<input v-model="form.birthdate" type="date" required></label>
+            <label>Маҳалла<input v-model="form.region" required></label>
+            <label>Мобил<input v-model="form.mobile" required></label>
+            <label>Фото<input type="file" accept="image/png,image/jpeg,image/webp" @change="photo = $event.target.files[0]"></label>
+            <label><input v-model="form.hasContract" type="checkbox">Шартнома дорад</label>
+            <div class="button-group">
+              <button :disabled="saving">{{ saving ? '...' : 'Сохтан' }}</button>
+              <button type="button" class="secondary" @click="cancelEdit">Бекор</button>
+            </div>
+          </form>
+
+          <div class="photo-container">
+            <img v-if="student.photoPath" :src="student.photoPath" alt="Student photo" class="student-photo">
+            <div v-else class="no-photo">Фото надорад</div>
           </div>
-        </form>
+        </div>
 
         <p v-if="error" class="error">{{ error }}</p>
       </div>
